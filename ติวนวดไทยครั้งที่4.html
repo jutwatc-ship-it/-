@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dual Stream Media Player</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #121212;
+      color: #fff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .player-container {
+      width: 100%;
+      max-width: 800px;
+      background-color: #1e1e1e;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      background-color: #000;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .controls {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .progress-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .progress-bar {
+      flex: 1;
+      height: 6px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: #444;
+      border-radius: 3px;
+      outline: none;
+      cursor: pointer;
+    }
+    .progress-bar::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #00adb5;
+      cursor: pointer;
+    }
+    .time-display {
+      font-size: 14px;
+      color: #aaa;
+      font-family: monospace;
+    }
+    .button-group {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .main-btns {
+      display: flex;
+      gap: 12px;
+    }
+    button {
+      background-color: #333;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background-color: #00adb5;
+    }
+    .volume-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .volume-slider {
+      width: 80px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="player-container">
+  <!-- วิดีโอ ( muted เพื่อป้องกันเสียงตีกัน / ใช้แสดงผลเฉพาะภาพ ) -->
+  <div class="video-wrapper">
+    <video id="videoTrack" playsinline muted>
+      <source src="https://scontent.fbkk29-1.fna.fbcdn.net/o1/v/t29/f2/m311/AQMWkMIJuzItJMkyXposst1MNfuZr82bYtEdn7FXoF7v9nCAR316zf0fQop-iIctdD9GUSuHFxHcMRmZsPaBMjrclD7w6zv_1bLKVZw1Z8oFkEeYeAA6Dsi3mV7GGIEWsR8_GjEhd5ZUujVFymdzIOU.mp4?_nc_cat=101&_nc_oc=AdoWaF76aqCZTVzlusGRbFIk5SZva9y3Sy2ybicmqtvi65pr7hCtPX4RylI7iMbDg1i4dNW_p52r9j1FG9yhGDaX&_nc_sid=9ca052&_nc_ht=scontent.fbkk29-1.fna.fbcdn.net&_nc_ohc=RGrcSa6yCykQ7kNvwHWTSIo&efg=eyJ2ZW5jb2RlX3RhZyI6ImRhc2hfbGl2ZV9oZDFfZnJhZ18yX3ZpZGVvIiwidmlkZW9faWQiOjkwMjkyNDc1NjIyNjU0OSwib2lsX3VybGdlbl9hcHBfaWQiOjAsImNsaWVudF9uYW1lIjoidW5rbm93biIsInhwdl9hc3NldF9pZCI6MTc3OTg1MzU1MzAyNjg2MywiYXNzZXRfYWdlX2RheXMiOjQsInZpX3VzZWNhc2VfaWQiOjEwMTI1LCJkdXJhdGlvbl9zIjoyODgxNCwiYml0cmF0ZSI6MTc0MDgzLCJ1cmxnZW5fc291cmNlIjoid3d3In0%3D&ccb=17-1&_nc_gid=DvYIKvosc_sgP6hab-AHNA&_nc_ss=7b2a8&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQGyogl-nU90LeGdDgX3xqmR89EcL-KoHUD_4F58jcSlzQ&oe=6A86E9CD" type="video/mp4">
+    </video>
+  </div>
+
+  <!-- ออดิโอ (ซ่อนตัวเล่นไว้ เล่นเฉพาะเสียง) -->
+  <audio id="audioTrack">
+    <source src="https://scontent.fbkk29-2.fna.fbcdn.net/o1/v/t29/f2/m311/AQMV-EY1XLv9USISQo58ftwMQ6J6UAgkGUz6t_kH3XGprCHCkVt-R0klvYxlgz4eQisyynCumcJ0rdbtmHZUUhXQ9QVmnv0YWWK6aoqb-qSN3RvUHTlk16nvjG9oomsx-8T99ig0EJ4eXEDd_pTvG3caHEhiY-p-DTim_cg.mp4?_nc_cat=106&_nc_oc=AdpKiZlIix0v_mfgOoiLv2C6UTu2HB4pzWEFSNYD9ZezlyTfexTLFh_yQxDNqAy5ub5ukKfyvCCA1jNe9nOuwv_-&_nc_sid=9ca052&_nc_ht=scontent.fbkk29-2.fna.fbcdn.net&_nc_ohc=x9NK7w34inkQ7kNvwHk14id&efg=eyJ2ZW5jb2RlX3RhZyI6ImRhc2hfbGl2ZV9tZF9mcmFnXzJfYXVkaW8iLCJ2aWRlb19pZCI6OTAyOTI0NzU2MjI2NTQ5LCJvaWxfdXJsZ2VuX2FwcF9pZCI6MCwiY2xpZW50X25hbWUiOiJ1bmtub3duIiwieHB2X2Fzc2V0X2lkIjoxNzc5ODUzNTUzMDI2ODYzLCJhc3NldF9hZ2VfZGF5cyI6NCwidmlfdXNlY2FzZV9pZCI6MTAxMjUsImR1cmF0aW9uX3MiOjI4ODE0LCJiaXRyYXRlIjo2NTkzMSwidXJsZ2VuX3NvdXJjZSI6Ind3dyJ9&ccb=17-1&_nc_gid=QOvZAgWuqmQq_NmqNg9vfA&_nc_ss=7b2a8&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQGpIvQMfFMK-W0C-fPjth5pIhuZ_Sz-jJ-JW0UuhhVaXw&oe=6A870A73" type="video/mp4">
+  </audio>
+
+  <!-- แผงควบคุม Media Player -->
+  <div class="controls">
+    <div class="progress-container">
+      <input type="range" id="seekBar" class="progress-bar" value="0" min="0" max="100" step="0.1">
+      <span id="timeDisplay" class="time-display">00:00 / 00:00</span>
+    </div>
+
+    <div class="button-group">
+      <div class="main-btns">
+        <button id="playBtn">Play</button>
+        <button id="stopBtn">Stop</button>
+      </div>
+
+      <div class="volume-container">
+        <span>🔊</span>
+        <input type="range" id="volumeBar" class="volume-slider" min="0" max="1" step="0.05" value="1">
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const video = document.getElementById('videoTrack');
+  const audio = document.getElementById('audioTrack');
+  const playBtn = document.getElementById('playBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const seekBar = document.getElementById('seekBar');
+  const timeDisplay = document.getElementById('timeDisplay');
+  const volumeBar = document.getElementById('volumeBar');
+
+  // ฟังก์ชันแปลงวินาทีเป็นรูปแบบ MM:SS
+  function formatTime(seconds) {
+    if (isNaN(seconds)) return "00:00";
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  }
+
+  // 1. ระบบสั่งเล่น / หยุดชั่วคราว พร้อมกัน
+  playBtn.addEventListener('click', () => {
+    if (video.paused || audio.paused) {
+      // ปรับเวลาของ audio ให้ตรงกับ video ก่อนเล่นเพื่อความแม่นยำ
+      audio.currentTime = video.currentTime;
+      
+      Promise.all([video.play(), audio.play()])
+        .then(() => {
+          playBtn.textContent = 'Pause';
+        })
+        .catch(err => console.error("Error playing media:", err));
+    } else {
+      video.pause();
+      audio.pause();
+      playBtn.textContent = 'Play';
+    }
+  });
+
+  // 2. ปุ่ม Stop
+  stopBtn.addEventListener('click', () => {
+    video.pause();
+    audio.pause();
+    video.currentTime = 0;
+    audio.currentTime = 0;
+    playBtn.textContent = 'Play';
+  });
+
+  // 3. อัปเดต แถบเวลา (Seekbar) ขณะเล่น
+  video.addEventListener('timeupdate', () => {
+    if (!isNaN(video.duration)) {
+      const progress = (video.currentTime / video.duration) * 100;
+      seekBar.value = progress;
+      timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+    }
+  });
+
+  // 4. ระบบเลื่อนแถบเวลา (Seek)
+  seekBar.addEventListener('input', () => {
+    if (!isNaN(video.duration)) {
+      const targetTime = (seekBar.value / 100) * video.duration;
+      video.currentTime = targetTime;
+      audio.currentTime = targetTime;
+    }
+  });
+
+  // 5. ปรับความดังเสียง (ควมคุมเฉพาะไฟล์ audio)
+  volumeBar.addEventListener('input', () => {
+    audio.volume = volumeBar.value;
+  });
+
+  // 6. ระบบ Sync ป้องกันเสียงกับภาพเหลื่อมกันขณะเล่น
+  video.addEventListener('seeking', () => {
+    audio.currentTime = video.currentTime;
+  });
+
+  // แก้ปัญหาการคลิกที่ตัววิดีโอโดยตรงเพื่อ Play/Pause
+  video.addEventListener('click', () => {
+    playBtn.click();
+  });
+</script>
+
+</body>
+</html>
